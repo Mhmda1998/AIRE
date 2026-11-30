@@ -185,5 +185,28 @@ class AIRETests(unittest.TestCase):
         )
 
 
+    def test_same_body_different_message_ids(self):
+        a = self.create_archive("old.mbox", [
+            {"id": "<old@example.com>", "body": "Identical message"}
+        ])
+        b = self.create_archive("new.mbox", [
+            {"id": "<new@example.com>", "body": "Identical message"}
+        ])
+
+        result = compare(a, b)
+        candidates = result["same_body_different_id_candidates"]
+
+        self.assertEqual(len(candidates), 1)
+        self.assertEqual(
+            candidates[0]["message_ids_in_a"],
+            ["<old@example.com>"]
+        )
+        self.assertEqual(
+            candidates[0]["message_ids_in_b"],
+            ["<new@example.com>"]
+        )
+        self.assertTrue(candidates[0]["review_required"])
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)

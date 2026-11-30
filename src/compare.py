@@ -76,10 +76,32 @@ def compare(a, b):
             "count_in_b": missing_hashes_b[digest]
         })
 
+    hashes_a = {}
+    hashes_b = {}
+
+    for mid in only_a:
+        for digest in ids_a[mid]:
+            hashes_a.setdefault(digest, []).append(mid)
+
+    for mid in only_b:
+        for digest in ids_b[mid]:
+            hashes_b.setdefault(digest, []).append(mid)
+
+    changed_id_candidates = []
+
+    for digest in sorted(set(hashes_a) & set(hashes_b)):
+        changed_id_candidates.append({
+            "body_sha256": digest,
+            "message_ids_in_a": sorted(set(hashes_a[digest])),
+            "message_ids_in_b": sorted(set(hashes_b[digest])),
+            "review_required": True
+        })
+
     return {
         "archive_a": a,
         "archive_b": b,
         "missing_id_body_match_candidates": missing_body_candidates,
+        "same_body_different_id_candidates": changed_id_candidates,
         "only_in_a": only_a,
         "only_in_b": only_b,
         "same_id_same_body": same,
