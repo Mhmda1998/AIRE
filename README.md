@@ -75,7 +75,8 @@ The comparison identifies:
 - Messages found only in archive B
 - Matching Message-IDs with matching bodies
 - Matching Message-IDs with different bodies
-- Message occurrence-count differences
+- Message occurrence-count differences by Message-ID
+- Body occurrence-count differences across archives, including messages without Message-ID headers
 - Duplicate Message-IDs in each archive
 - Potential body matches among messages without Message-ID headers
 
@@ -94,7 +95,8 @@ AIRE uses several complementary checks:
 3. Calculates SHA-256 fingerprints.
 4. Detects missing identifiers and duplicate records.
 5. Compares message identifiers and body fingerprints across archives.
-6. Produces JSON reports for inspection.
+6. Compares body fingerprint occurrence counts across both archives, including messages without Message-ID headers.
+7. Produces JSON reports for inspection.
 
 ## Current Limitations
 
