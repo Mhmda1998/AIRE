@@ -208,5 +208,23 @@ class AIRETests(unittest.TestCase):
         self.assertTrue(candidates[0]["review_required"])
 
 
+    def test_body_occurrence_mismatches(self):
+        a = self.create_archive("occurrences_a.mbox", [
+            {"id": "<one@example.com>", "body": "Repeated content"},
+            {"id": "<two@example.com>", "body": "Repeated content"}
+        ])
+        b = self.create_archive("occurrences_b.mbox", [
+            {"id": "<three@example.com>", "body": "Repeated content"}
+        ])
+
+        result = compare(a, b)
+        mismatches = result["body_occurrence_mismatches"]
+
+        self.assertEqual(len(mismatches), 1)
+        self.assertEqual(mismatches[0]["count_in_a"], 2)
+        self.assertEqual(mismatches[0]["count_in_b"], 1)
+        self.assertEqual(mismatches[0]["difference"], 1)
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)

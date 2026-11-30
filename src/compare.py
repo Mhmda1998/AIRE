@@ -97,6 +97,30 @@ def compare(a, b):
             "review_required": True
         })
 
+    body_counts_a = Counter(
+        digest for digests in ids_a.values() for digest in digests
+    )
+    body_counts_b = Counter(
+        digest for digests in ids_b.values() for digest in digests
+    )
+
+    body_counts_a.update(item["body_sha256"] for item in missing_a)
+    body_counts_b.update(item["body_sha256"] for item in missing_b)
+
+    body_occurrence_mismatches = []
+
+    for digest in sorted(set(body_counts_a) | set(body_counts_b)):
+        count_a = body_counts_a[digest]
+        count_b = body_counts_b[digest]
+
+        if count_a != count_b:
+            body_occurrence_mismatches.append({
+                "body_sha256": digest,
+                "count_in_a": count_a,
+                "count_in_b": count_b,
+                "difference": count_a - count_b
+            })
+
     return {
         "archive_a": a,
         "archive_b": b,
@@ -107,6 +131,7 @@ def compare(a, b):
         "same_id_same_body": same,
         "same_id_different_body": different,
         "occurrence_count_mismatches": count_mismatches,
+        "body_occurrence_mismatches": body_occurrence_mismatches,
         "duplicates_in_a": {
             k: len(v) for k, v in ids_a.items() if len(v) > 1
         },
